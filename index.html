@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yggdrasil | The Invariant Trap</title>
+<style>
+:root{--bg:#010402;--g1:#7dff6a;--g2:#3ddc5a;--g3:#1f7a35;--g4:#0e3a1a;--tx:#d4f2d4;--dim:#6f9a76;--red:#ff4d5e;--amb:#ffc857}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;overflow:hidden}
+canvas#bg{position:fixed;inset:0;z-index:0}
+body:before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 30%,#000 100%)}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 28px}
+.brand{font-size:20px;letter-spacing:.35em;color:var(--g2);text-shadow:0 0 14px #3ddc5a88}
+nav{display:flex;gap:6px}
+nav button{background:none;border:1px solid var(--g4);color:var(--dim);padding:7px 16px;border-radius:2px;font:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer;transition:.25s}
+nav button.on,nav button:hover{border-color:var(--g2);color:var(--g1);box-shadow:0 0 16px #3ddc5a44}
+button:focus-visible{outline:2px solid var(--g1);outline-offset:2px}
+main{position:fixed;inset:0;z-index:3;display:none;align-items:center;justify-content:center;padding:70px 30px 30px}
+main.on{display:flex}
+h1{font-weight:400;letter-spacing:.3em;font-size:clamp(28px,5vw,64px);color:var(--g1);text-shadow:0 0 30px #3ddc5a99}
+h2{font-weight:400;letter-spacing:.18em;font-size:clamp(20px,2.6vw,34px);color:var(--g1)}
+p{line-height:1.55;font-size:clamp(15px,1.7vw,22px)}
+.dim{color:var(--dim)}
+/* board */
+#play{gap:6vw;flex-wrap:wrap}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(62vh,88vw);aspect-ratio:1;position:relative}
+.c{position:relative;background:#04100620;border:1px solid var(--g3);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,8vh,84px);color:var(--tx);cursor:pointer;transition:background .4s,border-color .3s,box-shadow .3s,transform .2s;user-select:none}
+.c:hover.ok{transform:scale(1.04)}
+.c.ok{border-color:var(--g1);box-shadow:0 0 22px #7dff6a55 inset,0 0 18px #7dff6a33;animation:pulse 1.4s infinite}
+.c.vis{background:#3ddc5a2e;border-color:var(--g1);color:var(--g1);text-shadow:0 0 18px var(--g1)}
+.c.cur{background:#7dff6a55;box-shadow:0 0 40px #7dff6aaa}
+.c .n{position:absolute;top:6px;left:9px;font-size:13px;color:var(--g1);opacity:0}
+.c.vis .n{opacity:.8}
+.c.A{background:#3ddc5a30}.c.B{background:#02060300;border-color:var(--g4);color:var(--dim)}
+@keyframes pulse{50%{box-shadow:0 0 30px #7dff6a99 inset,0 0 28px #7dff6a55}}
+svg#line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+svg#line path{stroke:var(--g1);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #7dff6a);stroke-dasharray:var(--l);stroke-dashoffset:0;transition:d .01s}
+#side{width:min(40vw,440px);min-width:280px;display:flex;flex-direction:column;gap:18px}
+#turn{font-size:clamp(22px,3vw,40px);letter-spacing:.2em;min-height:1.3em;transition:color .3s}
+#sum{font-size:clamp(70px,14vh,150px);line-height:1;color:var(--g1);text-shadow:0 0 40px #3ddc5a;transition:transform .2s}
+#sum.bump{transform:scale(1.14)}
+#eq{font-size:clamp(16px,2vw,26px);color:var(--dim);min-height:1.5em;letter-spacing:.05em}
+#par{font-size:clamp(16px,1.8vw,24px);letter-spacing:.15em}
+.pips{display:flex;gap:10px}.pip{width:40px;height:6px;background:var(--g4);transition:.3s}.pip.on{background:var(--g1);box-shadow:0 0 12px var(--g1)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.ctl button,.btn{background:#04100680;border:1px solid var(--g3);color:var(--tx);padding:9px 18px;font:inherit;font-size:15px;letter-spacing:.08em;cursor:pointer;border-radius:2px;transition:.25s}
+.ctl button:hover,.btn:hover{border-color:var(--g1);color:var(--g1)}
+/* parity */
+.col{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;max-width:900px}
+#pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(40vh,70vw);aspect-ratio:1}
+#pgrid .c{cursor:default;font-size:clamp(28px,6vh,60px)}
+#pstep{min-height:5.5em}
+.fx{animation:fin .7s both}@keyframes fin{from{opacity:0;filter:blur(8px)}}
+/* reveal */
+#rev{flex-direction:column;text-align:center;gap:24px}
+#glitch{font-size:clamp(34px,7.5vw,120px);font-weight:400;letter-spacing:.12em;color:var(--g1);line-height:1.05;position:relative}
+#glitch.go{animation:gl 2.4s steps(1) 1}
+@keyframes gl{0%,30%{opacity:0}31%{opacity:1;transform:translate(-8px,2px);color:#fff}34%{transform:translate(9px,-3px);color:var(--red)}38%{transform:none;color:var(--g1)}50%{opacity:0}52%,100%{opacity:1;text-shadow:0 0 50px #3ddc5a}}
+.sys{letter-spacing:.35em;color:var(--dim);font-size:clamp(13px,1.6vw,20px)}
+/* first blood */
+#timer{font-size:clamp(80px,20vh,220px);line-height:1;color:var(--g1);text-shadow:0 0 40px #3ddc5a;letter-spacing:.06em}
+#timer.warn{color:var(--amb);text-shadow:0 0 40px var(--amb)}#timer.end{color:var(--red);text-shadow:0 0 50px var(--red);animation:pulse2 .8s infinite}
+@keyframes pulse2{50%{opacity:.4}}
+.prob{border:1px solid var(--g3);padding:22px 30px;background:#04100690;max-width:820px;font-size:clamp(18px,2.4vw,32px);line-height:1.5}
+#ans{opacity:0;transition:opacity .6s;min-height:4em}#ans.on{opacity:1}
+.hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;z-index:6;font-size:12px;letter-spacing:.12em;color:#3b5f42}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="bg"></canvas>
+<header><div class="brand">YGGDRASIL</div>
+<nav><button data-v="play">The Turn</button><button data-v="par">The Proof</button><button data-v="rev">The Reveal</button><button data-v="fb">First Blood</button></nav><button class="btn" id="mute">Sound on (M)</button></header>
+
+<main id="play" class="on">
+ <div id="grid"><svg id="line"><path id="pth"/></svg></div>
+ <div id="side">
+  <div id="turn"></div>
+  <div class="pips" id="pips"></div>
+  <div id="sum">0</div>
+  <div id="eq"></div>
+  <div id="par"></div>
+  <div class="ctl"><button id="undo">Undo (U)</button><button id="reset">Reset (R)</button></div>
+ </div>
+</main>
+
+<main id="par"><div class="col">
+ <h2 id="ptitle">Every path has a colour pattern</h2>
+ <div id="pgrid"></div>
+ <p id="pstep" class="dim"></p>
+ <div class="ctl"><button class="btn" id="pprev">Back</button><button class="btn" id="pnext">Next (Space)</button></div>
+</div></main>
+
+<main id="rev"><div class="sys">YGGDRASIL // SYSTEM NOTE</div>
+ <h1 id="glitch">THE ODD DOES NOT EXIST.</h1>
+ <p class="dim" id="revsub">Press Space to trigger the reveal.</p></main>
+
+<main id="fb"><div class="col">
+ <h2>First Blood</h2>
+ <div class="prob" id="prob"></div>
+ <div id="timer">3:00</div>
+ <div class="ctl"><button class="btn" id="tgo">Start / Pause (Space)</button><button class="btn" id="trs">Reset timer</button><button class="btn" id="tans">Show answer (A)</button></div>
+ <p id="ans" class="dim"></p>
+</div></main>
+<div class="hint">1-4 switch scene &nbsp; U undo &nbsp; R reset &nbsp; M mute &nbsp; D ambience &nbsp; Space step / timer &nbsp; A answer &nbsp; F fullscreen</div>
+
+<script>
+/* ===== CONFIG: edit freely ===== */
+const CFG={
+ values:[1,2,3,4,5,6,7,8,9],        // row-major 3x3 values
+ moves:4,                           // number of moves in the live battle
+ turns:["ARCHITECTS","BREAKERS"],   // who moves first, then alternates
+ firstBlood:{
+  q:"How many integers from 1 to 100 have an odd number of divisors?",
+  a:"10",
+  why:"Divisors pair up (d, n/d) unless d = n/d. So only perfect squares have an odd count: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100."
+ }
+};
+const $=s=>document.querySelector(s),V=CFG.values,odd=i=>V[i]%2!==0;
+const col=i=>((i/3|0)+(i%3))%2; // 0 = A (corners+centre), 1 = B (edges)
+/* ===== synthesized sound (Web Audio, fully offline) ===== */
+let AC,master,muted=false,drone=null;
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.55;
+ const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination)}
+ if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,d=.15,type="sine",v=.22,t0=0,f2){const a=ac(),t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}
+function noise(d=.3,v=.15,t0=0,f=1200,q=1,f2){const a=ac(),t=a.currentTime+t0,n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+ for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();
+ s.buffer=b;fl.type="bandpass";fl.Q.value=q;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(master);s.start(t)}
+const N=[261.63,293.66,329.63,392,440,523.25,587.33,659.25]; // C major pentatonic climb
+const SFX={
+ start(){tone(196,.5,"sine",.3);tone(392,.4,"triangle",.12,.05);noise(.35,.06,0,3000,3,800)},
+ step(k){const f=N[Math.min(k,N.length-1)];tone(f,.22,"triangle",.22);tone(f*2,.12,"sine",.08,.02);noise(.08,.05,0,5000,4)},
+ bad(){tone(110,.18,"sawtooth",.12,0,70)},
+ undo(){tone(520,.14,"triangle",.15,0,260)},
+ reset(){noise(.5,.12,0,4000,1.5,300);tone(300,.4,"sine",.1,0,80)},
+ seal(){[0,2,4,5,7].forEach((i,k)=>tone(N[i]*1.0,.6,"triangle",.16,k*.09));tone(98,1.2,"sine",.3,0);noise(.9,.08,.35,6000,2,500)},
+ swoosh(){noise(.35,.1,0,400,2,3500)},
+ proof(k){tone(N[k%N.length]*2,.5,"sine",.16);tone(N[k%N.length],.9,"triangle",.1,.04)},
+ tick(){tone(1000,.04,"square",.05)},
+ tickHi(){tone(1500,.07,"square",.09)},
+ go(){tone(440,.1,"square",.08);tone(660,.2,"square",.08,.09)},
+ pause(){tone(330,.15,"square",.07,0,220)},
+ alarm(){for(let i=0;i<6;i++){tone(880,.18,"sawtooth",.14,i*.28);tone(660,.18,"sawtooth",.1,i*.28+.14)}},
+ ding(){tone(1047,1.2,"sine",.2);tone(1568,1.4,"sine",.1,.06)},
+ reveal(){tone(40,3.2,"sine",.6);tone(55,3,"sawtooth",.08,.1,30);noise(1.6,.2,0,300,.8,9000);
+  [.62,.74,.82,.9].forEach(t=>{noise(.09,.3,t,2500,1);tone(90+Math.random()*400,.08,"square",.1,t)});
+  tone(1760,2.2,"sine",.14,1.0,880);noise(.5,.18,1.0,500,1,60)}
+};
+function setDrone(on){const a=ac();if(on&&!drone){const g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.07,a.currentTime+3);
+  const os=[55,82.41,110.5].map(f=>{const o=a.createOscillator();o.type="sine";o.frequency.value=f;o.connect(g);o.start();return o});
+  const l=a.createOscillator(),lg=a.createGain();l.frequency.value=.12;lg.gain.value=.03;l.connect(lg);lg.connect(g.gain);l.start();
+  g.connect(master);drone={g,os,l}}
+ else if(!on&&drone){drone.g.gain.linearRampToValueAtTime(0,a.currentTime+1);const d=drone;setTimeout(()=>{d.os.forEach(o=>o.stop());d.l.stop()},1200);drone=null}}
+function setMute(m){muted=m;ac();master.gain.value=m?0:.55;$("#mute").textContent=m?"Sound off (M)":"Sound on (M)"}
+$("#mute").onclick=()=>setMute(!muted);
+addEventListener("pointerdown",()=>ac(),{once:true});
+/* ===== scenes ===== */
+const scenes=["play","par","rev","fb"];let scene="play";
+function show(s){if(s!==scene)SFX.swoosh();scene=s;document.querySelectorAll("main").forEach(m=>m.classList.toggle("on",m.id===s));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===s));if(s==="par")pRender()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+/* ===== board ===== */
+let path=[];const grid=$("#grid");
+V.forEach((v,i)=>{const d=document.createElement("div");d.className="c";d.innerHTML=v+'<span class="n"></span>';d.onclick=()=>pick(i);grid.appendChild(d)});
+for(let i=0;i<=CFG.moves;i++){const p=document.createElement("div");p.className="pip";$("#pips").appendChild(p)}
+const cells=[...grid.querySelectorAll(".c")];
+const nb=i=>{const r=i/3|0,c=i%3,o=[];[[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>{const R=r+a,C=c+b;if(R>=0&&R<3&&C>=0&&C<3)o.push(R*3+C)});return o};
+function pick(i){
+ if(path.length>CFG.moves)return SFX.bad();
+ if(!path.length){path.push(i);SFX.start()}
+ else{const last=path[path.length-1];if(!nb(last).includes(i)||path.includes(i))return SFX.bad();path.push(i);
+  if(path.length>CFG.moves)SFX.seal();else SFX.step(path.length)}
+ draw()}
+function ctr(i){const g=grid.getBoundingClientRect(),c=cells[i].getBoundingClientRect();return[c.left-g.left+c.width/2,c.top-g.top+c.height/2]}
+function draw(){
+ const sum=path.reduce((s,i)=>s+V[i],0),m=path.length-1,done=path.length>CFG.moves;
+ cells.forEach((c,i)=>{const k=path.indexOf(i);c.classList.toggle("vis",k>=0);c.classList.toggle("cur",k===path.length-1);
+  c.querySelector(".n").textContent=k>=0?(k===0?"start":k):"";
+  c.classList.toggle("ok",!done&&(path.length?nb(path[path.length-1]).includes(i)&&k<0:true))});
+ $("#pth").setAttribute("d",path.map((i,k)=>(k?"L":"M")+ctr(i).join(" ")).join(" "));
+ document.querySelectorAll(".pip").forEach((p,k)=>p.classList.toggle("on",k<=m&&path.length>0));
+ $("#sum").textContent=sum;$("#sum").classList.remove("bump");void $("#sum").offsetWidth;$("#sum").classList.add("bump");
+ $("#eq").textContent=path.map(i=>V[i]).join(" + ");
+ const t=$("#turn");
+ if(!path.length){t.textContent="LEFT CAPTAIN: CHOOSE THE START";t.style.color="var(--tx)"}
+ else if(done){t.textContent="THE PATH IS SEALED";t.style.color="var(--g1)"}
+ else{const who=CFG.turns[(m)%2];t.textContent=who+" MOVE";t.style.color=who==="ARCHITECTS"?"var(--g1)":"var(--red)"}
+ $("#par").textContent=done?(sum%2?"FINAL SUM IS ODD":"FINAL SUM IS EVEN"):(path.length?"Move "+(m+1)+" of "+CFG.moves:"");
+ $("#par").style.color=done?(sum%2?"var(--amb)":"var(--g1)"):"var(--dim)"}
+const undo=()=>{if(path.length)SFX.undo();path.pop();draw()},reset=()=>{if(path.length)SFX.reset();path=[];draw()};
+$("#undo").onclick=undo;$("#reset").onclick=reset;
+addEventListener("resize",draw);
+/* ===== parity proof ===== */
+const steps=[
+ ["Every step moves to a neighbour.","Up, down, left or right. Never diagonal, never staying put."],
+ ["Colour the board like a checkerboard.","Corners and centre become light. Edges stay dark. A step always switches colour."],
+ ["So the colours must alternate.","Start light: light, dark, light, dark, light. Five cells, and the pattern is fixed before anyone moves."],
+ ["Count the odd numbers on each colour.","Light cells hold 1, 3, 5, 7, 9: all odd. Dark cells hold 2, 4, 6, 8: all even."],
+ ["The sum only cares about how many odds you touch.","A path that starts light touches three light cells: three odds, so the sum is odd. A path that starts dark touches two: the sum is even."],
+ ["Your moves never mattered.","Only the starting cell decides the outcome. That quantity never changes along the path: it is the invariant."]
+];let ps=0;
+const pg=$("#pgrid");V.forEach(v=>{const d=document.createElement("div");d.className="c";d.textContent=v;pg.appendChild(d)});
+function pRender(){
+ [...pg.children].forEach((c,i)=>{c.classList.remove("A","B");if(ps>=1)c.classList.add(col(i)?"B":"A")});
+ $("#ptitle").textContent=steps[ps][0];
+ const s=$("#pstep");s.textContent=steps[ps][1];s.classList.remove("fx");void s.offsetWidth;s.classList.add("fx")}
+$("#pnext").onclick=()=>{ps=Math.min(steps.length-1,ps+1);SFX.proof(ps);pRender()};
+$("#pprev").onclick=()=>{ps=Math.max(0,ps-1);SFX.undo();pRender()};
+/* ===== reveal ===== */
+function fireReveal(){SFX.reveal();const g=$("#glitch");g.classList.remove("go");void g.offsetWidth;g.classList.add("go");$("#revsub").textContent=""}
+/* ===== first blood ===== */
+$("#prob").textContent=CFG.firstBlood.q;$("#ans").innerHTML=CFG.firstBlood.a+" &nbsp;|&nbsp; "+CFG.firstBlood.why;
+let left=180,tick=null;
+function tDraw(){const t=$("#timer");t.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+ t.className=left===0?"end":left<=30?"warn":""}
+function tToggle(){if(tick){clearInterval(tick);tick=null;SFX.pause();return}if(left===0)return;
+ SFX.go();tick=setInterval(()=>{left--;tDraw();if(left<=0){clearInterval(tick);tick=null;SFX.alarm()}else if(left<=10)SFX.tickHi();else SFX.tick()},1000)}
+function tReset(){clearInterval(tick);tick=null;left=180;tDraw()}
+const ansT=()=>{if($("#ans").classList.toggle("on"))SFX.ding()};
+$("#tgo").onclick=tToggle;$("#trs").onclick=tReset;$("#tans").onclick=ansT;
+/* ===== keys ===== */
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();
+ if("1234".includes(k)&&k)show(scenes[+k-1]);
+ else if(k==="u")undo();else if(k==="r")reset();
+ else if(k==="a")ansT();else if(k==="m")setMute(!muted);else if(k==="d")setDrone(!drone);
+ else if(k==="f")document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+ else if(k===" "){e.preventDefault();if(scene==="par"){$("#pnext").click()}else if(scene==="rev")fireReveal();else if(scene==="fb")tToggle()}
+ else if(k==="arrowright"&&scene==="par")$("#pnext").click();else if(k==="arrowleft"&&scene==="par")$("#pprev").click()});
+/* ===== living circuit background ===== */
+const cv=$("#bg"),x=cv.getContext("2d");let W,H,nodes=[];
+function sz(){W=cv.width=innerWidth;H=cv.height=innerHeight;nodes=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:.15+Math.random()*.35,r:1+Math.random()*2}))}
+sz();addEventListener("resize",sz);
+(function loop(){x.clearRect(0,0,W,H);
+ for(const n of nodes){n.x+=n.vx;n.y+=n.vy;if(n.y>H){n.y=-5;n.x=Math.random()*W}}
+ for(let i=0;i<nodes.length;i++){const a=nodes[i];
+  for(let j=i+1;j<nodes.length;j++){const b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+   if(d<130){x.strokeStyle="rgba(61,220,90,"+(.18*(1-d/130))+")";x.beginPath();x.moveTo(a.x,a.y);x.lineTo(a.x,b.y);x.lineTo(b.x,b.y);x.stroke()}}
+  x.strokeStyle="rgba(125,255,106,.55)";x.beginPath();x.arc(a.x,a.y,a.r+1.5,0,7);x.stroke()}
+ requestAnimationFrame(loop)})();
+draw();tDraw();
+</script></body></html>
