@@ -8,7 +8,24 @@ export const CFG = {
     api: "https://alfa-leetcode-api.onrender.com/select",
     titleSlug: "single-number",
     // Texte de secours si l'API est injoignable
-    q: "Given a non-empty array of integers where every element appears twice except for one, find that single one. Linear runtime, constant extra space.",
+    q: `<p>Given a non-empty array of integers <code>nums</code>, every element appears twice except for one. Find that single number.</p>
+      <p>You must solve the problem in <strong>linear runtime complexity</strong> and use only <strong>constant extra space</strong>.</p>
+      <h2>Examples</h2>
+      <p><strong>Example 1:</strong></p>
+      <pre>Input: nums = [2,2,1]
+Output: 1</pre>
+      <p><strong>Example 2:</strong></p>
+      <pre>Input: nums = [4,1,2,1,2]
+Output: 4</pre>
+      <p><strong>Example 3:</strong></p>
+      <pre>Input: nums = [1]
+Output: 1</pre>
+      <h2>Constraints</h2>
+      <ul>
+        <li>1 &lt;= nums.length &lt;= 30,000</li>
+        <li>-30,000 &lt;= nums[i] &lt;= 30,000</li>
+        <li>Every element in the array appears twice except for exactly one element, which appears once.</li>
+      </ul>`,
     hint: "Think about the XOR (^) operator's property.",
     // Solution affichée ligne par ligne : [code, commentaire]
     solution: [

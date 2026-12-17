@@ -16,6 +16,25 @@ function clean(html) {
 
 const diffColor = { Easy: "text-g1", Medium: "text-amb", Hard: "text-red" };
 
+const EXTRA_DETAILS = `
+  <h2>Examples</h2>
+  <p><strong>Example 1:</strong></p>
+  <pre>Input: nums = [2,2,1]
+Output: 1</pre>
+  <p><strong>Example 2:</strong></p>
+  <pre>Input: nums = [4,1,2,1,2]
+Output: 4</pre>
+  <p><strong>Example 3:</strong></p>
+  <pre>Input: nums = [1]
+Output: 1</pre>
+  <h2>Constraints</h2>
+  <ul>
+    <li>1 &lt;= nums.length &lt;= 30,000</li>
+    <li>-30,000 &lt;= nums[i] &lt;= 30,000</li>
+    <li>Every element appears twice except for exactly one element, which appears once.</li>
+  </ul>
+`;
+
 function useProblem() {
   const { api, titleSlug } = CFG.firstBlood;
   const [state, setState] = useState({ status: "loading" });
@@ -35,7 +54,12 @@ function useProblem() {
           id: j.questionFrontendId,
           difficulty: j.difficulty,
           tags: (j.topicTags || []).map((tag) => tag.name),
-          html: clean(j.question),
+          html: (() => {
+            const html = clean(j.question);
+            const hasExamples = /<h[1-6][^>]*>\s*examples?\s*<\/h[1-6]>/i.test(html) || /Example 1/i.test(html);
+            const hasConstraints = /<h[1-6][^>]*>\s*constraints\s*<\/h[1-6]>/i.test(html) || /nums\.length/i.test(html);
+            return html + (!hasExamples || !hasConstraints ? EXTRA_DETAILS : "");
+          })(),
         });
       })
       .catch(() => setState({ status: "error" }))
@@ -52,7 +76,15 @@ function Problem({ p }) {
   if (p.status === "loading") {
     return <div className="animate-pulse py-10 text-center text-dim">Loading problem… (the server may take a minute to wake up)</div>;
   }
-  if (p.status === "error") return <div className="text-left text-[clamp(16px,1.5vw,22px)] leading-relaxed">{CFG.firstBlood.q}</div>;
+  if (p.status === "error") return (
+    <div
+      className="w-full text-left text-[clamp(15px,1.3vw,20px)] leading-[1.55]
+        [&_h2]:mb-3 [&_h2]:mt-7 [&_h2]:border-b [&_h2]:border-g3/60 [&_h2]:pb-2 [&_h2]:text-[clamp(20px,2vw,28px)] [&_h2]:text-g1
+        [&_h2]:mb-3 [&_h2]:mt-7 [&_h2]:border-b [&_h2]:border-g3/60 [&_h2]:pb-2 [&_h2]:text-[clamp(20px,2vw,28px)] [&_h2]:text-g1 [&_p]:mb-3 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_pre]:rounded-xs [&_pre]:bg-[#0e3a1a66] [&_pre]:p-4
+        [&_code]:rounded-xs [&_code]:bg-[#0e3a1a99] [&_code]:px-1 [&_code]:text-g1 [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-7 [&_li]:mb-2 [&_strong]:text-g1"
+      dangerouslySetInnerHTML={{ __html: clean(CFG.firstBlood.q) }}
+    />
+  );
   return (
     <div className="w-full text-left">
       <div className="mb-5 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-b border-g3/60 pb-4">
@@ -126,7 +158,7 @@ export default function FirstBlood({ active, unlocks = {} }) {
             <button
               type="button"
               onClick={() => { setShowHint((v) => !v); if (!showHint) SFX.ding(); }}
-              className={"border px-5 py-2 text-xs tracking-[0.12em] transition " + (showHint ? "border-amb bg-amb/15 text-amb" : "border-g3 bg-[#04100690] text-tx hover:border-amb hover:text-amb")}
+              className={"border px-5 py-2 text-xs tracking-[0.12em] transition cursor-pointer " + (showHint ? "border-amb bg-amb/15 text-amb" : "border-g3 bg-[#04100690] text-tx hover:border-amb hover:text-amb")}
             >
               {showHint ? "HIDE HINT" : "SHOW HINT"}
             </button>
@@ -135,7 +167,7 @@ export default function FirstBlood({ active, unlocks = {} }) {
             <button
               type="button"
               onClick={() => { setShowSolution((v) => !v); if (!showSolution) SFX.ding(); }}
-              className={"border px-5 py-2 text-xs tracking-[0.12em] transition " + (showSolution ? "border-g2 bg-g2/15 text-g1" : "border-g3 bg-[#04100690] text-tx hover:border-g2 hover:text-g1")}
+              className={"border px-5 py-2 text-xs tracking-[0.12em] transition cursor-pointer " + (showSolution ? "border-g2 bg-g2/15 text-g1" : "border-g3 bg-[#04100690] text-tx hover:border-g2 hover:text-g1")}
             >
               {showSolution ? "HIDE SOLUTION" : "SHOW SOLUTION"}
             </button>
