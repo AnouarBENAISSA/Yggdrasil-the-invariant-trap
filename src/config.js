@@ -1,12 +1,10 @@
 // ===== CONFIG : à modifier librement =====
-// Identifiant privé du canal entre l’écran principal et Remote.
-// Garder cette valeur identique dans la version déployée.
-export const REMOTE_CHANNEL_KEY = "bk175DfupTsgi3oyl8nfQEXpZT37YLGg";
-
 export const CFG = {
   values: [2, 5, 4, 3, 6, 7, 8, 1, 4], // grille 3x3, ligne par ligne
   moves: 4, // nombre de coups dans la bataille en direct
   turns: ["ARCHITECTS", "BREAKERS"], // qui joue en premier, puis alternance
+  // Code de secours (touche L sur la page de présentation) : déverrouille tout
+  emergencyCode: "yggdrasil-odd",
   firstBlood: {
     // Problème LeetCode chargé depuis l'API (changez juste le slug).
     api: "https://alfa-leetcode-api.onrender.com/select",

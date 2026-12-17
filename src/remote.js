@@ -1,79 +1,75 @@
-// Canal partagé entre l’écran principal et le téléphone via ntfy.sh.
-import { REMOTE_CHANNEL_KEY } from "./config";
+// Connexion WebSocket au serveur Express (voir /server).
+// La clé (?k=...) n'est pas dans le code : elle est passée dans l'URL puis mémorisée.
+const KEY = "ygg_key";
+const WS = "ygg_ws";
 
-function getRemoteUrlKey() {
+function param(name) {
   try {
-    const url = new URL(location.href);
-    const fromSearch = url.searchParams.get("k");
-    if (fromSearch) return fromSearch;
-    const hashQuery = location.hash.includes("?")
-      ? location.hash.slice(location.hash.indexOf("?") + 1)
-      : "";
-    return new URLSearchParams(hashQuery).get("k") || "";
+    let v = new URL(location.href).searchParams.get(name);
+    if (!v) {
+      const q = location.hash.split("?")[1];
+      if (q) v = new URLSearchParams(q).get(name);
+    }
+    if (v) localStorage.setItem("ygg_" + name, v);
+    return v || localStorage.getItem("ygg_" + name) || "";
   } catch {
     return "";
   }
 }
 
-export function openChannel(onMsg, onStatus = () => {}) {
-  const key = String(REMOTE_CHANNEL_KEY || "").trim();
-  const topic = "ygg-" + key;
-  const isRemotePage = location.hash.startsWith("#/unlock");
-  const authorized = !isRemotePage || (key.length > 0 && getRemoteUrlKey() === key);
-  const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("ygg-remote") : null;
-  let es = null;
-  let closed = false;
+export const getKey = () => param("k");
+// URL du serveur : fixée au build (VITE_WS_URL) ou passée une fois avec ?ws=wss://...
+const getBase = () => import.meta.env.VITE_WS_URL || param("ws");
 
-  if (bc) bc.onmessage = (e) => onMsg(e.data);
+/** role: "display" | "remote". onStatus: "online" | "offline" | "denied" | "nokey" */
+export function connect(role, onMsg, onStatus = () => {}) {
+  const key = getKey();
+  const base = getBase();
+  let ws = null,
+    closed = false,
+    retry = 1000,
+    hb = null,
+    timer = null;
 
-  const connect = () => {
-    if (closed || !key || (isRemotePage && !authorized)) return;
-    onStatus("connecting");
-    es = new EventSource(`https://ntfy.sh/${encodeURIComponent(topic)}/sse`);
-    es.onopen = () => {
-      onStatus("connected");
-      // Demande l'état réel à l'écran dès que Remote est abonné.
-      if (isRemotePage && authorized) send({ t: "get-state" });
+  const open = () => {
+    if (!key || !base) return onStatus("nokey");
+    ws = new WebSocket(base.replace(/\/$/, "") + "/ws");
+    ws.onopen = () => {
+      retry = 1000;
+      ws.send(JSON.stringify({ t: "hello", role, key }));
+      hb = setInterval(() => ws.readyState === 1 && ws.send('{"t":"ping"}'), 25000);
     };
-    es.onmessage = (e) => {
+    ws.onmessage = (e) => {
       try {
-        const envelope = JSON.parse(e.data);
-        if (envelope.event !== "message" || typeof envelope.message !== "string") return;
-        onMsg(JSON.parse(envelope.message));
+        const m = JSON.parse(e.data);
+        if (m.t === "error") {
+          closed = true;
+          onStatus("denied");
+        } else if (m.t === "state") {
+          onStatus("online");
+          onMsg(m);
+        }
       } catch {
-        // Ignore les keepalive et messages qui ne sont pas des commandes Yggdrasil.
+        /* ignoré */
       }
     };
-    es.onerror = () => onStatus("disconnected");
+    ws.onclose = () => {
+      clearInterval(hb);
+      if (closed) return;
+      onStatus("offline");
+      timer = setTimeout(open, retry);
+      retry = Math.min(retry * 2, 10000);
+    };
   };
+  open();
 
-  async function send(message) {
-    if (!authorized) return { ok: false, error: "Clé Remote absente ou incorrecte." };
-    if (bc) bc.postMessage(message);
-    try {
-      // Important : pas d'en-tête Content-Type personnalisé. Cela évite le preflight
-      // CORS OPTIONS qui empêchait certains navigateurs mobiles de publier vers ntfy.
-      const response = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-        method: "POST",
-        body: JSON.stringify(message),
-        cache: "no-store",
-      });
-      if (!response.ok) throw new Error(`ntfy HTTP ${response.status}`);
-      return { ok: true };
-    } catch (error) {
-      console.error("Échec d’envoi Remote/ntfy :", error);
-      return { ok: false, error: error?.message || "Erreur réseau ntfy." };
-    }
-  }
-
-  connect();
   return {
-    hasKey: authorized,
-    send,
+    send: (m) => ws && ws.readyState === 1 && ws.send(JSON.stringify(m)),
     close() {
       closed = true;
-      if (bc) bc.close();
-      if (es) es.close();
+      clearInterval(hb);
+      clearTimeout(timer);
+      if (ws) ws.close();
     },
   };
 }
