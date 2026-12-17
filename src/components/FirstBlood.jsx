@@ -63,8 +63,8 @@ function Problem({ p }) {
         ))}
       </div>
       <div
-        className="w-full text-[clamp(16px,1.45vw,22px)] leading-[1.7]
-          [&_p]:mb-5 [&_pre]:my-4 [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_pre]:rounded-xs [&_pre]:bg-[#0e3a1a66] [&_pre]:p-4 [&_pre]:text-[0.9em]
+        className="w-full text-[clamp(15px,1.3vw,20px)] leading-[1.55]
+          [&_p]:mb-3 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_pre]:rounded-xs [&_pre]:bg-[#0e3a1a66] [&_pre]:p-4 [&_pre]:text-[0.9em]
           [&_code]:rounded-xs [&_code]:bg-[#0e3a1a99] [&_code]:px-1 [&_code]:text-g1 [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-7
           [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-7 [&_li]:mb-2
           [&_strong]:text-g1 [&_img]:max-w-full [&_sup]:text-[0.7em]"
@@ -119,32 +119,31 @@ export default function FirstBlood({ active, unlocks = {} }) {
   }, [active]);
 
   return (
-    <main className={"fixed inset-0 z-3 flex flex-col overflow-hidden px-[clamp(18px,3vw,48px)] pt-[clamp(150px,19vh,190px)] pb-5 " + (active ? "block" : "hidden")}>
-      <div className="mb-4 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-g3/60 pb-3">
-        <div className="text-left text-[clamp(22px,2.4vw,34px)] tracking-[0.12em] text-g1">FIRST BLOOD</div>
-        <div className="flex flex-wrap gap-3">
+    <main className={"fixed inset-0 z-3 flex flex-col overflow-hidden px-[clamp(10px,2vw,30px)] pt-[clamp(118px,15vh,155px)] pb-3 " + (active ? "block" : "hidden")}>
+      <div className="mb-2 flex shrink-0 flex-wrap items-center justify-end gap-2 border-b border-g3/60 pb-2">
+        <div className="flex flex-wrap justify-end gap-2">
           {unlocks.hint && (
             <button
               type="button"
               onClick={() => { setShowHint((v) => !v); if (!showHint) SFX.ding(); }}
-              className={"border px-6 py-3 text-sm tracking-[0.12em] transition " + (showHint ? "border-amb bg-amb/15 text-amb" : "border-g3 bg-[#04100690] text-tx hover:border-amb hover:text-amb")}
+              className={"border px-5 py-2 text-xs tracking-[0.12em] transition " + (showHint ? "border-amb bg-amb/15 text-amb" : "border-g3 bg-[#04100690] text-tx hover:border-amb hover:text-amb")}
             >
-              "SHOW HINT"
+              {showHint ? "HIDE HINT" : "SHOW HINT"}
             </button>
           )}
           {unlocks.solution && (
             <button
               type="button"
               onClick={() => { setShowSolution((v) => !v); if (!showSolution) SFX.ding(); }}
-              className={"border px-6 py-3 text-sm tracking-[0.12em] transition " + (showSolution ? "border-g2 bg-g2/15 text-g1" : "border-g3 bg-[#04100690] text-tx hover:border-g2 hover:text-g1")}
+              className={"border px-5 py-2 text-xs tracking-[0.12em] transition " + (showSolution ? "border-g2 bg-g2/15 text-g1" : "border-g3 bg-[#04100690] text-tx hover:border-g2 hover:text-g1")}
             >
-              "SHOW SOLUTION"
+              {showSolution ? "HIDE SOLUTION" : "SHOW SOLUTION"}
             </button>
           )}
         </div>
       </div>
 
-      <section className="min-h-0 flex-1 overflow-y-auto border border-g3 bg-[#041006b8] px-[clamp(18px,3vw,48px)] py-[clamp(18px,2.5vw,36px)] shadow-[0_0_35px_#3ddc5a12]">
+      <section className="min-h-0 flex-1 w-full overflow-y-auto px-[clamp(4px,1vw,16px)] py-1">
         <Problem p={problem} />
         {showHint && unlocks.hint && (
           <div className="mt-8 border-l-4 border-amb bg-[#ffc85712] px-6 py-5 text-left text-[clamp(17px,1.7vw,25px)] text-amb animate-fin">
