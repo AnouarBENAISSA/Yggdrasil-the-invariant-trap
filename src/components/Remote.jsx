@@ -13,9 +13,9 @@ export default function Remote() {
   const lockAll = () => { setSt({ par: false, rev: false, fb: false, hint: false, solution: false }); ch.current?.send({ t: "lock-all" }); };
   return <div className="fixed inset-0 overflow-y-auto bg-bg p-5"><div className="mx-auto flex max-w-md flex-col gap-3">
     <h1 className="mt-4 mb-2 text-center text-xl font-normal tracking-[0.3em] text-g1">YGGDRASIL // REMOTE</h1>
-    {!hasKey && <p className="rounded-xs border border-amb p-3 text-center text-sm text-amb">Aucune clé de télécommande détectée. Ouvrez avec votre lien organisateur contenant ?k=…</p>}
-    {KEYS.map(([k, label]) => <Switch key={k} label={label} on={!!st[k]} onClick={() => set(k, !st[k])} />)}
-    <button onClick={lockAll} className="mt-2 cursor-pointer rounded-sm border border-red/60 bg-transparent px-4 py-5 text-lg tracking-[0.12em] text-red">🔒 LOCK ALL</button>
+    {!hasKey && <p className="rounded-xs border border-amb p-3 text-center text-sm text-amb">Accès organisateur absent ou invalide. Ouvrez le lien Remote privé fourni par l’organisateur, avec sa clé ?k=…</p>}
+    {KEYS.map(([k, label]) => <Switch key={k} label={label} on={!!st[k]} onClick={() => hasKey && set(k, !st[k])} />)}
+    <button disabled={!hasKey} onClick={lockAll} className="mt-2 cursor-pointer rounded-sm border border-red/60 bg-transparent px-4 py-5 text-lg tracking-[0.12em] text-red disabled:cursor-not-allowed disabled:opacity-40">🔒 LOCK ALL</button>
     <p className="mt-2 text-center text-xs text-dim">Les états sont sauvegardés sur l'écran de présentation. Hint et Solution sont indépendants de First Blood.</p>
   </div></div>;
 }

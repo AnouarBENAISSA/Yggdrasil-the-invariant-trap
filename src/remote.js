@@ -1,22 +1,49 @@
-// Canal organisateur : BroadcastChannel local + ntfy pour les appareils distincts.
-const STORE = "ygg_key";
-export function getKey() {
+// Canal partagé entre l’écran principal et le téléphone via ntfy.sh.
+import { REMOTE_CHANNEL_KEY } from "./config";
+
+function getRemoteUrlKey() {
   try {
-    let k = new URL(location.href).searchParams.get("k");
-    if (!k) { const q = location.hash.split("?")[1]; if (q) k = new URLSearchParams(q).get("k"); }
-    if (k) { localStorage.setItem(STORE, k); return k; }
-    return localStorage.getItem(STORE) || "";
+    const url = new URL(location.href);
+    let key = url.searchParams.get("k");
+    if (!key && location.hash.includes("?")) {
+      key = new URLSearchParams(location.hash.split("?").slice(1).join("?")).get("k");
+    }
+    return key || "";
   } catch { return ""; }
 }
+
 export function openChannel(onMsg) {
-  const key = getKey();
-  const topic = key ? "ygg-" + encodeURIComponent(key) : null;
+  const key = REMOTE_CHANNEL_KEY;
+  const topic = "ygg-" + key;
   const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("ygg-remote") : null;
   if (bc) bc.onmessage = (e) => onMsg(e.data);
   let es = null;
-  if (topic) {
+  let closed = false;
+  const connect = () => {
+    if (closed) return;
     es = new EventSource(`https://ntfy.sh/${topic}/sse`);
-    es.onmessage = (e) => { try { const d = JSON.parse(e.data); if (d.event === "message") onMsg(JSON.parse(d.message)); } catch { /* message ignoré */ } };
-  }
-  return { hasKey: !!key, send(m) { if (bc) bc.postMessage(m); if (topic) fetch(`https://ntfy.sh/${topic}`, { method: "POST", body: JSON.stringify(m) }).catch(() => {}); }, close() { if (bc) bc.close(); if (es) es.close(); } };
+    es.onmessage = (e) => {
+      try {
+        const d = JSON.parse(e.data);
+        if (d.event === "message" && typeof d.message === "string") onMsg(JSON.parse(d.message));
+      } catch { /* événement non pertinent */ }
+    };
+  };
+  connect();
+  const isRemotePage = location.hash.startsWith("#/unlock");
+  const authorized = !isRemotePage || getRemoteUrlKey() === key;
+  return {
+    hasKey: authorized,
+    send(m) {
+      if (!authorized) return;
+      if (bc) bc.postMessage(m);
+      fetch(`https://ntfy.sh/${topic}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(m),
+        keepalive: true
+      }).catch((err) => console.error("Échec d’envoi Remote/ntfy :", err));
+    },
+    close() { closed = true; if (bc) bc.close(); if (es) es.close(); }
+  };
 }

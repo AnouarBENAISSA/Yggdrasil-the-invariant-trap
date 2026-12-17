@@ -69,7 +69,7 @@ function Problem({ p }) {
         ))}
       </div>
       <div
-        className="w-full pr-2 text-[clamp(15px,1.65vw,22px)] leading-relaxed
+        className="max-h-[22vh] overflow-y-auto pr-2 text-[clamp(14px,1.5vw,20px)] leading-relaxed
           [&_p]:mb-3 [&_p]:text-[1em] [&_pre]:my-2 [&_pre]:whitespace-pre-wrap [&_pre]:rounded-xs [&_pre]:bg-[#0e3a1a66] [&_pre]:p-3 [&_pre]:text-[0.85em]
           [&_code]:rounded-xs [&_code]:bg-[#0e3a1a99] [&_code]:px-1 [&_code]:text-g1 [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-6
           [&_strong]:text-g1 [&_img]:max-w-full [&_sup]:text-[0.7em]"
@@ -131,8 +131,8 @@ export default function FirstBlood({ active, remoteLocks = {} }) {
         (active ? "block" : "hidden")
       }
     >
-      <div className="mx-auto flex min-h-full w-full max-w-none flex-col items-stretch gap-6 text-left">
-        <div className="w-full">
+      <div className="mx-auto flex w-full max-w-[900px] flex-col items-center gap-4 text-center">
+        <div className="w-full border border-g3 bg-[#04100690] px-[30px] py-[18px]">
           <Problem p={problem} />
         </div>
 

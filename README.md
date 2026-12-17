@@ -43,3 +43,14 @@ Le contenu (valeurs de la grille, nombre de coups, question First Blood) se modi
 - Le code de secours est enregistré localement sur le navigateur de présentation. Configurez-le avant l'événement et gardez l'accès à ce navigateur ; il ne se synchronise pas entre appareils.
 
 L'interface limite les accès accidentels et les raccourcis évidents. Comme le contenu du jeu est livré au navigateur, ce verrouillage n'est pas une protection cryptographique contre une personne techniquement déterminée.
+
+
+### Télécommande depuis un autre appareil
+
+L’écran principal et le téléphone écoutent le même sujet ntfy, déterminé par `REMOTE_CHANNEL_KEY` dans `src/config.js`. Après chaque changement, redéployez le site.
+
+- Lien public à donner aux participants : l’URL normale du site.
+- Lien privé sur le téléphone : `https://VOTRE-SITE/#/unlock?k=REMOTE_CHANNEL_KEY` (remplacez `REMOTE_CHANNEL_KEY` par la valeur exacte de `src/config.js`).
+- Laissez la page principale ouverte et connectée sur l’ordinateur ; ouvrez Remote sur le téléphone avec Internet. Les commandes passent par ntfy.sh, pas par BroadcastChannel.
+
+Attention : ntfy.sh utilise un sujet public difficile à deviner, pas une authentification forte. La clé est incluse dans le code téléchargé par le navigateur principal ; cette solution décourage les accès accidentels mais ne résiste pas à une inspection technique du site.
