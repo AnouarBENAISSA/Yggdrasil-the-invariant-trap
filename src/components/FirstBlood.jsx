@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { CFG } from "../config";
 import { SFX } from "../audio";
-import { openChannel } from "../remote";
 
 // Nettoie le HTML venant de l'API (pas de scripts, iframes, handlers on*)
 function clean(html) {
@@ -94,39 +93,14 @@ function Code({ text }) {
   );
 }
 
-const btn =
-  "cursor-pointer rounded-xs border px-6 py-2.5 text-[15px] tracking-[0.12em] transition-all duration-250 hover:border-g1 hover:text-g1 ";
-
-export default function FirstBlood({ active }) {
-  const [hint, setHint] = useState(false);
-  const [sol, setSol] = useState(false);
+export default function FirstBlood({ active, remoteLocks = {} }) {
+  const hint = !!remoteLocks.hint;
+  const sol = !!remoteLocks.solution;
   const [shown, setShown] = useState(0); // nb de lignes de solution visibles
   const problem = useProblem();
   const lines = CFG.firstBlood.solution;
-  const ch = useRef(null);
 
-  const toggleHint = () => {
-    setHint((h) => {
-      if (!h) SFX.ding();
-      return !h;
-    });
-  };
-  const toggleSol = () => setSol((s) => !s);
-
-  // Télécommande (téléphone sur #/unlock) : le téléphone envoie "set", on répond par "state"
-  useEffect(() => {
-    const c = openChannel((m) => {
-      if (m && m.t === "set") {
-        if (m.k === "hint") setHint(!!m.on);
-        else if (m.k === "solution") setSol(!!m.on);
-      }
-    });
-    ch.current = c;
-    return () => c.close();
-  }, []);
-  useEffect(() => {
-    ch.current?.send({ t: "state", hint, solution: sol });
-  }, [hint, sol]);
+  // Hint et Solution sont pilotés exclusivement par la télécommande.
 
   // Solution : une ligne toutes les 800 ms
   useEffect(() => {
@@ -149,17 +123,6 @@ export default function FirstBlood({ active }) {
     return () => clearInterval(id);
   }, [sol, lines.length]);
 
-  // Raccourcis H / S (comme les boutons)
-  useEffect(() => {
-    if (!active) return;
-    const onKey = (e) => {
-      const k = e.key.toLowerCase();
-      if (k === "h") toggleHint();
-      else if (k === "s") toggleSol();
-    };
-    addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-  });
 
   return (
     <main
@@ -173,24 +136,7 @@ export default function FirstBlood({ active }) {
           <Problem p={problem} />
         </div>
 
-        <div className="flex flex-wrap justify-center gap-3">
-          <button
-            onClick={toggleHint}
-            className={
-              btn + (hint ? "border-g1 bg-[#3ddc5a30] text-g1" : "border-g3 bg-[#04100680] text-tx")
-            }
-          >
-            {hint ? "Hint (H) · open" : "Hint (H) · locked"}
-          </button>
-          <button
-            onClick={toggleSol}
-            className={
-              btn + (sol ? "border-g1 bg-[#3ddc5a30] text-g1" : "border-g3 bg-[#04100680] text-tx")
-            }
-          >
-            {sol ? "Solution (S) · open" : "Solution (S) · locked"}
-          </button>
-        </div>
+
 
         {hint && (
           <p className="animate-fin text-[clamp(16px,1.8vw,24px)] text-amb">{CFG.firstBlood.hint}</p>
