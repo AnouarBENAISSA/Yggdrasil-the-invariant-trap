@@ -51,10 +51,16 @@ export default function App() {
   useEffect(() => {
     const channel = openChannel((m) => {
       if (!m) return;
+      if (m.t === "get-state") {
+        channelRef.current?.send({ t: "state", state: locksRef.current });
+        return;
+      }
       if (m.t === "set" && ["par", "rev", "fb", "hint", "solution"].includes(m.k)) {
         setLocks((old) => ({ ...old, [m.k]: !!m.on }));
+        if (m.id) channelRef.current?.send({ t: "ack", id: m.id });
       } else if (m.t === "lock-all") {
         setLocks({ ...INITIAL });
+        if (m.id) channelRef.current?.send({ t: "ack", id: m.id });
       }
     });
     channelRef.current = channel;

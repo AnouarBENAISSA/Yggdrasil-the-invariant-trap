@@ -45,12 +45,16 @@ Le contenu (valeurs de la grille, nombre de coups, question First Blood) se modi
 L'interface limite les accès accidentels et les raccourcis évidents. Comme le contenu du jeu est livré au navigateur, ce verrouillage n'est pas une protection cryptographique contre une personne techniquement déterminée.
 
 
-### Télécommande depuis un autre appareil
+### Télécommande depuis un autre appareil (téléphone → écran)
 
-L’écran principal et le téléphone écoutent le même sujet ntfy, déterminé par `REMOTE_CHANNEL_KEY` dans `src/config.js`. Après chaque changement, redéployez le site.
+Le téléphone et l’ordinateur doivent être connectés à Internet. Les deux pages communiquent via le même sujet ntfy ; `BroadcastChannel` ne sert qu’aux onglets du même navigateur.
 
-- Lien public à donner aux participants : l’URL normale du site.
-- Lien privé sur le téléphone : `https://VOTRE-SITE/#/unlock?k=REMOTE_CHANNEL_KEY` (remplacez `REMOTE_CHANNEL_KEY` par la valeur exacte de `src/config.js`).
-- Laissez la page principale ouverte et connectée sur l’ordinateur ; ouvrez Remote sur le téléphone avec Internet. Les commandes passent par ntfy.sh, pas par BroadcastChannel.
+- Déployez cette version du projet après modification de `src/remote.js`, `src/components/Remote.jsx` et `src/App.jsx`.
+- Donnez aux participants uniquement l’URL publique normale du site.
+- Sur le téléphone de l’organisateur, ouvrez `https://VOTRE-SITE/#/unlock?k=bk175DfupTsgi3oyl8nfQEXpZT37YLGg` (remplacez seulement `https://VOTRE-SITE` par l’adresse réelle du site).
+- Laissez l’application principale ouverte sur l’ordinateur. Dans Remote, vérifiez le statut « Canal ntfy connecté », puis testez un déverrouillage.
+- Le message « Commande reçue par l’écran principal ✓ » confirme que l’ordinateur a bien reçu la commande. « Message publié · attente de l’écran principal… » signifie que ntfy a accepté le message, mais que l’écran n’a pas encore accusé réception.
 
-Attention : ntfy.sh utilise un sujet public difficile à deviner, pas une authentification forte. La clé est incluse dans le code téléchargé par le navigateur principal ; cette solution décourage les accès accidentels mais ne résiste pas à une inspection technique du site.
+L’envoi utilise un POST navigateur sans en-tête `Content-Type` personnalisé afin d’éviter le preflight CORS. Remote demande aussi l’état actuel à l’écran à sa connexion et affiche un accusé de réception pour les commandes.
+
+Attention : ntfy.sh utilise un sujet public difficile à deviner, pas une authentification forte. La clé est incluse dans le code envoyé au navigateur principal ; cette solution décourage les accès accidentels mais ne résiste pas à une inspection technique du site.
