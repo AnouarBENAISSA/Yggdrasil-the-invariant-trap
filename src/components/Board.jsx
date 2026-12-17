@@ -60,7 +60,6 @@ export default function Board({ active }) {
   // Raccourcis U / R
   useEffect(() => {
     const onKey = (e) => {
-      if (e.target.tagName === "INPUT") return;
       const k = e.key.toLowerCase();
       if (k === "u") undo();
       else if (k === "r") reset();

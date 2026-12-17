@@ -18,7 +18,6 @@ export default function Reveal({ active }) {
   useEffect(() => {
     if (!active) return;
     const onKey = (e) => {
-      if (e.target.tagName === "INPUT") return;
       if (e.key === " ") {
         e.preventDefault();
         fire();

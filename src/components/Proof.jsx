@@ -69,7 +69,6 @@ export default function Proof({ active }) {
   useEffect(() => {
     if (!active) return;
     const onKey = (e) => {
-      if (e.target.tagName === "INPUT") return;
       const k = e.key.toLowerCase();
       if (k === " ") {
         e.preventDefault();

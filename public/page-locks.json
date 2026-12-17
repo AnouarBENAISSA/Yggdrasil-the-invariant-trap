@@ -1,0 +1,8 @@
+{
+  "_comment": "0 = fermé / désactivé ; 1 = ouvert / activé. Modifiez ce fichier sur GitHub puis attendez le redéploiement.",
+  "proof": 1,
+  "reveal": 1,
+  "firstblood": 1,
+  "hint": 0,
+  "solution": 0
+}

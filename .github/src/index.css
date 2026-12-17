@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #010402;
+  --color-g1: #7dff6a;
+  --color-g2: #3ddc5a;
+  --color-g3: #1f7a35;
+  --color-g4: #0e3a1a;
+  --color-tx: #d4f2d4;
+  --color-dim: #6f9a76;
+  --color-red: #ff4d5e;
+  --color-amb: #ffc857;
+  --font-serif: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+
+  --animate-pulse-glow: pulse-glow 1.4s infinite;
+  --animate-pulse2: pulse2 0.8s infinite;
+  --animate-fin: fin 0.7s both;
+  --animate-bump: bump 0.2s forwards;
+  --animate-glitch: gl 2.4s steps(1) 1;
+
+  @keyframes pulse-glow {
+    50% {
+      box-shadow: 0 0 30px #7dff6a99 inset, 0 0 28px #7dff6a55;
+    }
+  }
+  @keyframes pulse2 {
+    50% {
+      opacity: 0.4;
+    }
+  }
+  @keyframes fin {
+    from {
+      opacity: 0;
+      filter: blur(8px);
+    }
+  }
+  @keyframes bump {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.14);
+    }
+  }
+  @keyframes gl {
+    0%,
+    30% {
+      opacity: 0;
+    }
+    31% {
+      opacity: 1;
+      transform: translate(-8px, 2px);
+      color: #fff;
+    }
+    34% {
+      transform: translate(9px, -3px);
+      color: var(--color-red);
+    }
+    38% {
+      transform: none;
+      color: var(--color-g1);
+    }
+    50% {
+      opacity: 0;
+    }
+    52%,
+    100% {
+      opacity: 1;
+      text-shadow: 0 0 50px #3ddc5a;
+    }
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-tx);
+  font-family: var(--font-serif);
+  overflow: hidden;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-g1);
+  outline-offset: 2px;
+}
+
+p {
+  line-height: 1.55;
+  font-size: clamp(15px, 1.7vw, 22px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
