@@ -5,12 +5,19 @@ import Board from "./components/Board";
 import Proof from "./components/Proof";
 import Reveal from "./components/Reveal";
 import FirstBlood from "./components/FirstBlood";
+import Remote from "./components/Remote";
 import { ac, SFX, setDrone, isDroneOn, setMuted } from "./audio";
 
 const SCENES = ["play", "par", "rev", "fb"];
 
 export default function App() {
   const [scene, setScene] = useState("play");
+  const [remote, setRemote] = useState(() => location.hash.startsWith("#/unlock"));
+  useEffect(() => {
+    const h = () => setRemote(location.hash.startsWith("#/unlock"));
+    addEventListener("hashchange", h);
+    return () => removeEventListener("hashchange", h);
+  }, []);
   const [muted, setMutedState] = useState(false);
   const sceneRef = useRef(scene);
   const mutedRef = useRef(muted);
@@ -47,6 +54,9 @@ export default function App() {
     };
   }, []);
 
+  // Page télécommande pour le téléphone : https://.../#/unlock?k=SECRET
+  if (remote) return <Remote />;
+
   return (
     <>
       <Background />
@@ -57,7 +67,7 @@ export default function App() {
       <Reveal active={scene === "rev"} />
       <FirstBlood active={scene === "fb"} />
       <div className="fixed right-0 bottom-2.5 left-0 z-6 text-center text-xs tracking-[0.12em] text-[#3b5f42]">
-        1-4 switch scene &nbsp; U undo &nbsp; R reset &nbsp; M mute &nbsp; D ambience &nbsp; Space step / timer &nbsp; A answer &nbsp; F fullscreen
+        1-4 switch scene &nbsp; U undo &nbsp; R reset &nbsp; M mute &nbsp; D ambience &nbsp; Space step &nbsp; H hint &nbsp; S solution &nbsp; F fullscreen
       </div>
     </>
   );

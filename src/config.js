@@ -4,9 +4,25 @@ export const CFG = {
   moves: 4, // nombre de coups dans la bataille en direct
   turns: ["ARCHITECTS", "BREAKERS"], // qui joue en premier, puis alternance
   firstBlood: {
-    q: "How many integers from 1 to 100 have an odd number of divisors?",
-    a: "10",
-    why: "Divisors pair up (d, n/d) unless d = n/d. So only perfect squares have an odd count: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100.",
+    // Problème LeetCode chargé depuis l'API (changez juste le slug).
+    api: "https://alfa-leetcode-api.onrender.com/select",
+    titleSlug: "single-number",
+    // Texte de secours si l'API est injoignable
+    q: "Given a non-empty array of integers where every element appears twice except for one, find that single one. Linear runtime, constant extra space.",
+    hint: "Think about the XOR (^) operator's property.",
+    // Solution affichée ligne par ligne : [code, commentaire]
+    solution: [
+      ["class Solution {", "// LeetCode entry point"],
+      ["public:", ""],
+      ["    int singleNumber(vector<int>& nums) {", "// nums: every value appears twice, except one"],
+      ["        long long out{0};", "// start at 0, because x ^ 0 = x"],
+      ["        for(int n : nums){", "// visit each number exactly once -> O(n) time"],
+      ["            out ^= n;", "// equal pairs cancel out: a ^ a = 0"],
+      ["        }", ""],
+      ["        return out;", "// only the single number survives, O(1) extra space"],
+      ["    }", ""],
+      ["};", ""],
+    ],
   },
 };
 
