@@ -129,7 +129,7 @@ export default function FirstBlood({ active, unlocks = {} }) {
               onClick={() => { setShowHint((v) => !v); if (!showHint) SFX.ding(); }}
               className={"border px-6 py-3 text-sm tracking-[0.12em] transition " + (showHint ? "border-amb bg-amb/15 text-amb" : "border-g3 bg-[#04100690] text-tx hover:border-amb hover:text-amb")}
             >
-              {showHint ? "MASQUER HINT" : "ACTIVER HINT"}
+              "SHOW HINT"
             </button>
           )}
           {unlocks.solution && (
@@ -138,7 +138,7 @@ export default function FirstBlood({ active, unlocks = {} }) {
               onClick={() => { setShowSolution((v) => !v); if (!showSolution) SFX.ding(); }}
               className={"border px-6 py-3 text-sm tracking-[0.12em] transition " + (showSolution ? "border-g2 bg-g2/15 text-g1" : "border-g3 bg-[#04100690] text-tx hover:border-g2 hover:text-g1")}
             >
-              {showSolution ? "MASQUER SOLUTION" : "ACTIVER SOLUTION"}
+              "SHOW SOLUTION"
             </button>
           )}
         </div>
